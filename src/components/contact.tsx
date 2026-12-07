@@ -1,66 +1,59 @@
 "use client"
 
-import { Form, FormControl, FormField, FormItem, FormMessage } from "./ui/form";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "./ui/form";
 
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
-import { z } from "zod"
+import { contactLimits, contactSchema, type ContactFormData } from "@/lib/contact";
 import { Input } from "./ui/input";
 import { Textarea } from "./ui/textarea";
 import { Button } from "./ui/button";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Checkbox } from "./ui/checkbox";
 
 const Contact = () => {
 
-    const [sucessForm, setSucessForm] = useState(false)
+    const [submitted, setSubmitted] = useState(false)
 
-    const formSchema = z.object({
-        username: z.string().min(2, "El nombre debe tener al menos dos caracteres").max(50, "El nombre debe tener menos de 50 caracteres"),
-        email: z.string().refine((val) => {
-            // Expresión regular básica
-            const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
-            return emailRegex.test(val);
-        }, {
-            message: "Por favor ingresa un correo electrónico válido",
-        }),
-        message: z.string().min(10, "El mensaje debe tener al menos 10 caracteres"),
-        // CHECKBOX npx shadcn-ui@latest add checkbox 
-        acceptPolicy: z.boolean().refine((val) => val === true, {
-            message: "Debes aceptar las políticas de privacidad",
-        }),
-    })
+    useEffect(() => {
+        if (submitted) {
+            const timer = setTimeout(() => setSubmitted(false), 5000)
+            return () => clearTimeout(timer)
+        }
+    }, [submitted])
 
-    const form = useForm<z.infer<typeof formSchema>>({
-        resolver: zodResolver(formSchema),
+    const form = useForm<ContactFormData>({
+        resolver: zodResolver(contactSchema),
         defaultValues: {
             username: "",
             email: "",
             message: "",
-            acceptPolicy: false
+            acceptPolicy: false,
+            website: "",
         },
     })
 
-    const onSubmit = async (values: z.infer<typeof formSchema>) => {
-
-        // Depuración de pruebas (quitar async)
-        // console.log(values)
+    const onSubmit = async (values: ContactFormData) => {
+        setSubmitted(false)
+        form.clearErrors("root.server")
+        const errorMessage = "No se pudo enviar el mensaje. Inténtalo más tarde."
         try {
-            // React to HTML npm install @react-email/render
             const response = await fetch("/api/send", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(values)
             })
             if (response.ok) {
-                setSucessForm(true)
+                setSubmitted(true)
                 form.reset()
-                setTimeout(() => setSucessForm(false), 5000)
-            } else {
-                console.error("Error enviando el formulario")
+                return
             }
-        } catch (error) {
-            console.error("Error en el envío:", error)
+            const message = response.status === 429
+                ? "Demasiados intentos. Espera unos minutos antes de volver a enviar."
+                : errorMessage
+            form.setError("root.server", { message })
+        } catch {
+            form.setError("root.server", { message: errorMessage })
         }
     }
 
@@ -69,16 +62,19 @@ const Contact = () => {
             <h2 className="text-3xl font-semibold text-center mb-6" id="contact">Contacto</h2>
             <h3 className="text-xl text-gray-400 text-center mb-6">Ponte en contacto conmigo</h3>
             <div className="mt-8 col-spam-2 ">
-                {/* FORM npx shadcn@latest add form */}
-                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8 border-slate-400 border-2 rounded-lg p-10">
-                    <Form {...form}>
+                <Form {...form}>
+                    <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8 border-slate-400 border-2 rounded-lg p-10">
+                        <div hidden>
+                            <label htmlFor="contact-website">Sitio web</label>
+                            <input id="contact-website" type="text" autoComplete="off" tabIndex={-1} {...form.register("website")} />
+                        </div>
                         <FormField
                             control={form.control}
                             name="username"
                             render={({ field }) => (
                                 <FormItem>
                                     <FormControl>
-                                        <Input placeholder="Tu nombre" {...field} className="dark:bg-slate-800" />
+                                        <Input placeholder="Tu nombre" aria-label="Tu nombre" autoComplete="name" maxLength={contactLimits.username} {...field} className="dark:bg-slate-800" />
                                     </FormControl>
                                     <FormMessage />
                                 </FormItem>
@@ -90,7 +86,7 @@ const Contact = () => {
                             render={({ field }) => (
                                 <FormItem>
                                     <FormControl>
-                                        <Input placeholder="Tu e-mail" {...field} className="dark:bg-slate-800" />
+                                        <Input type="email" placeholder="Tu e-mail" aria-label="Tu correo electrónico" autoComplete="email" maxLength={contactLimits.email} {...field} className="dark:bg-slate-800" />
                                     </FormControl>
                                     <FormMessage />
                                 </FormItem>
@@ -102,7 +98,7 @@ const Contact = () => {
                             render={({ field }) => (
                                 <FormItem>
                                     <FormControl>
-                                        <Textarea placeholder="Escribe tu mensaje" {...field} className="dark:bg-slate-800" />
+                                        <Textarea placeholder="Escribe tu mensaje" aria-label="Tu mensaje" maxLength={contactLimits.message} {...field} className="dark:bg-slate-800" />
                                     </FormControl>
                                     <FormMessage />
                                 </FormItem>
@@ -114,26 +110,34 @@ const Contact = () => {
                             render={({ field }) => (
                                 <FormItem className="flex items-start space-x-3 space-y-0">
                                     <FormControl>
-                                        <Checkbox checked={field.value} onCheckedChange={field.onChange} />
+                                        <Checkbox checked={field.value} onCheckedChange={(checked) => field.onChange(checked === true)} />
                                     </FormControl>
                                     <div className="space-y-1 leading-none">
-                                        <label htmlFor="acceptPolicy" className="text-sm">
+                                        <FormLabel className="text-sm">
                                             Acepto las <a href="/privacy" className="text-blue-400">políticas de privacidad</a>
-                                        </label>
+                                        </FormLabel>
                                     </div>
                                     <FormMessage />
                                 </FormItem>
                             )}
                         />
-                        <Button type="submit">Enviar</Button>
+                        <Button type="submit" disabled={form.formState.isSubmitting}>
+                            {form.formState.isSubmitting ? "Enviando…" : "Enviar"}
+                        </Button>
 
-                        {sucessForm && (
-                            <h4 className="text-center border-2 border-purple p-6 mt-6">
-                                Mensaje enviado con éxito
-                            </h4>
+                        {form.formState.errors.root?.server?.message && (
+                            <p role="alert" className="text-center text-red-600">
+                                {form.formState.errors.root.server.message}
+                            </p>
                         )}
-                    </Form>
-                </form>
+
+                        {submitted && (
+                            <p role="status" className="text-center border-2 border-purple p-6 mt-6">
+                                Mensaje enviado con éxito
+                            </p>
+                        )}
+                    </form>
+                </Form>
             </div>
         </div>
     );
