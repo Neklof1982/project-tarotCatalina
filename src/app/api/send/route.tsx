@@ -126,8 +126,10 @@ export async function POST(request: Request) {
   }
 
   const apiKey = process.env.BREVO_API_KEY?.trim();
-  if (!apiKey) {
-    console.error("[contact] Brevo configuration is missing");
+  const from = contactSchema.shape.email.safeParse(process.env.BREVO_FROM_EMAIL);
+  const to = contactSchema.shape.email.safeParse(process.env.CONTACT_TO_EMAIL);
+  if (!apiKey || !from.success || !to.success) {
+    console.error("[contact] Brevo contact configuration is missing or invalid");
     return errorResponse(sendError, 503);
   }
   const retryAfter = checkRateLimit(request, email, apiKey);
@@ -142,8 +144,8 @@ export async function POST(request: Request) {
     const textContent = `Nombre: ${username}\nCorreo de contacto: ${email}\n\n${message}`;
     const escapedContent = textContent.replace(/[&<>"']/g, (character) => htmlEntities[character]);
     const payload = {
-      sender: { name: "Tarot de Cata", email: "noreply@brevo.com" },
-      to: [{ email: "ktajustlove@hotmail.com" }],
+      sender: { name: "Tarot de Cata", email: from.data },
+      to: [{ email: to.data }],
       subject: "Cita de Tarot con Cata",
       textContent,
       htmlContent: `<pre style="white-space: pre-wrap">${escapedContent}</pre>`,
