@@ -2,13 +2,13 @@ import Card from "@/components/card";
 
 const Lectures = () => {
   return (
-    <>
-      <div className="-mt-6">
-        <h2 className="text-3xl font-semibold text-center mb-6" id="lecture">Lecturas</h2>
-        <h3 className="text-xl text-gray-400 text-center">Cada lectura es única</h3>
+    <section id="lecture" aria-labelledby="lectures-title" className="mx-auto w-full max-w-[86rem]">
+      <div className="mb-7 text-center sm:mb-10">
+        <h2 className="mb-3 text-3xl font-semibold sm:text-4xl" id="lectures-title">Lecturas</h2>
+        <p className="text-lg text-foreground/75">Cada lectura es única</p>
       </div>
-      <div className="mt-1 flex gap-8 flex-wrap justify-center">
-        <div id="lectura-general">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:gap-6 2xl:grid-cols-4">
+        <div id="lectura-general" className="min-w-0">
           <Card
             title="Lectura General"
             description="¿No sabes por dónde empezar? Esta tirada te da una visión clara 
@@ -17,7 +17,7 @@ const Lectures = () => {
             active
           />
         </div>
-        <div id="lectura-amor">
+        <div id="lectura-amor" className="min-w-0">
           <Card
             title="Lectura de Amor o Relaciones"
             description="¿Dudas sobre tu relación o el amor en tu vida? 
@@ -26,7 +26,7 @@ const Lectures = () => {
             active
           />
         </div>
-        <div id="lectura-decision">
+        <div id="lectura-decision" className="min-w-0">
           <Card
             title="Lectura de Decisiones o Elección"
             description="¿Tienes que tomar una gran decisión? 
@@ -35,7 +35,7 @@ const Lectures = () => {
             active
           />
         </div>
-        <div id="lectura-ppf">
+        <div id="lectura-ppf" className="min-w-0">
           <Card
             title="Lectura de Pasado, Presente y Futuro"
             description="Esta lectura te conecta con tu historia personal: 
@@ -45,7 +45,7 @@ const Lectures = () => {
           />
         </div>
       </div>
-    </>
+    </section>
   );
 };
 

@@ -1,41 +1,46 @@
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "./ui/carousel";
 import { dataTestimonials } from "../../data";
-import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
+import Image from "next/image";
 
 
 const Testimonials = () => {
     return (
-        <div className="mt-8 mb-6">
-            <h2 className="text-3xl font-semibold text-center mb-6" id="testimonios">Testimonios</h2>
-            <h3 className="text-xl text-gray-400 text-center mb-6">Review de los clientes</h3>
+        <section id="testimonios" aria-labelledby="testimonials-title" className="mx-auto w-full max-w-6xl min-w-0">
+            <h2 id="testimonials-title" className="mb-3 text-center text-3xl font-semibold sm:text-4xl">Testimonios</h2>
+            <p className="mb-7 text-center text-lg text-foreground/75 sm:mb-10">Opiniones de clientes</p>
 
             <Carousel
                 opts={{
                     align: "start",
                 }}
-                className="mt-16 w-full max-w-3xs mx-auto relative">
-                <CarouselContent className="gap-2">
+                aria-label="Opiniones de clientes"
+                className="w-full min-w-0">
+                <CarouselContent>
                     {dataTestimonials.map((testimonial) => (
                         <CarouselItem key={testimonial.id}
-                            className="text-center flex flex-col items-center">
-                            {/* AVATAR npx shadcn@latest add avatar*/}
-                            <Avatar className="w-20 h-20 sm:w-20 sm:h-20">
-                                <AvatarImage src={testimonial.imageUrl} alt="Profile avatar" />
-                                <AvatarFallback>CN</AvatarFallback>
-                            </Avatar>
-                            <div>
-                                <p className="min-h-12 text-2xl mt-4">{testimonial.name}</p>
-                                <p>{testimonial.description}</p>
+                            className="sm:basis-1/2 xl:basis-1/3">
+                            <div className="flex h-full flex-col items-center rounded-2xl border border-border bg-card p-5 text-center sm:p-6">
+                                <Image
+                                    src={testimonial.imageUrl}
+                                    alt=""
+                                    width={80}
+                                    height={80}
+                                    className="size-20 rounded-full object-cover"
+                                />
+                                <p className="mt-4 mb-2 text-xl font-semibold">{testimonial.name}</p>
+                                <p className="leading-relaxed text-foreground/80">{testimonial.description}</p>
                             </div>
                         </CarouselItem>
                     ))}
                 </CarouselContent>
 
-                <CarouselPrevious />
-                <CarouselNext />
+                <div className="mt-4 flex justify-center gap-3">
+                    <CarouselPrevious className="static size-10 translate-y-0" />
+                    <CarouselNext className="static size-10 translate-y-0" />
+                </div>
 
             </Carousel>
-        </div>
+        </section>
     );
 }
 

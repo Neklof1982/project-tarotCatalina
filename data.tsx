@@ -25,31 +25,31 @@ export const dataAboutMe = [
 export const itemsNavbar = [
     {
         id: 1,
-        title: "Home",
+        title: "Inicio",
         icon: <FaHome size={20} />,
         link: "/#home",
     },
     {
         id: 2,
-        title: "User",
+        title: "Sobre mí",
         icon: <FaUser size={20} />,
         link: "/#about-me",
     },
     {
         id: 3,
-        title: "Book",
+        title: "Lecturas",
         icon: <FaBook size={20} />,
         link: "/#lecture",
     },
     {
         id: 4,
-        title: "Target",
+        title: "Testimonios",
         icon: <FaComment size={20} />,
         link: "/#testimonios",
     },
     {
         id: 5,
-        title: "Home",
+        title: "Contacto",
         icon: <FaMailBulk size={20} />,
         link: "/#contact",
     },

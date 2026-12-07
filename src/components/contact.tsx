@@ -12,8 +12,12 @@ import { useEffect, useState } from "react";
 import { Checkbox } from "./ui/checkbox";
 
 const Contact = () => {
-
+    const [ready, setReady] = useState(false)
     const [submitted, setSubmitted] = useState(false)
+
+    useEffect(() => {
+        setReady(true)
+    }, [])
 
     useEffect(() => {
         if (submitted) {
@@ -58,12 +62,15 @@ const Contact = () => {
     }
 
     return (
-        <div className="mt-8 mb-6">
-            <h2 className="text-3xl font-semibold text-center mb-6" id="contact">Contacto</h2>
-            <h3 className="text-xl text-gray-400 text-center mb-6">Ponte en contacto conmigo</h3>
-            <div className="mt-8 col-spam-2 ">
+        <section id="contact" aria-labelledby="contact-title" className="mx-auto w-full max-w-2xl min-w-0">
+            <h2 id="contact-title" className="mb-3 text-center text-3xl font-semibold sm:text-4xl">Contacto</h2>
+            <p className="mb-7 text-center text-lg text-foreground/75">Ponte en contacto conmigo</p>
+            <div>
                 <Form {...form}>
-                    <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8 border-slate-400 border-2 rounded-lg p-10">
+                    <form action="/api/send" method="post" onSubmit={form.handleSubmit(onSubmit)} className="space-y-5 rounded-2xl border border-border bg-card p-4 sm:p-6 md:p-8">
+                        <noscript>
+                            <p>Activa JavaScript para enviar el formulario.</p>
+                        </noscript>
                         <div hidden>
                             <label htmlFor="contact-website">Sitio web</label>
                             <input id="contact-website" type="text" autoComplete="off" tabIndex={-1} {...form.register("website")} />
@@ -73,8 +80,9 @@ const Contact = () => {
                             name="username"
                             render={({ field }) => (
                                 <FormItem>
+                                        <FormLabel>Tu nombre</FormLabel>
                                     <FormControl>
-                                        <Input placeholder="Tu nombre" aria-label="Tu nombre" autoComplete="name" maxLength={contactLimits.username} {...field} className="dark:bg-slate-800" />
+                                            <Input autoComplete="name" maxLength={contactLimits.username} {...field} />
                                     </FormControl>
                                     <FormMessage />
                                 </FormItem>
@@ -85,8 +93,9 @@ const Contact = () => {
                             name="email"
                             render={({ field }) => (
                                 <FormItem>
+                                        <FormLabel>Tu correo electrónico</FormLabel>
                                     <FormControl>
-                                        <Input type="email" placeholder="Tu e-mail" aria-label="Tu correo electrónico" autoComplete="email" maxLength={contactLimits.email} {...field} className="dark:bg-slate-800" />
+                                            <Input type="email" autoComplete="email" maxLength={contactLimits.email} {...field} />
                                     </FormControl>
                                     <FormMessage />
                                 </FormItem>
@@ -97,8 +106,9 @@ const Contact = () => {
                             name="message"
                             render={({ field }) => (
                                 <FormItem>
+                                        <FormLabel>Tu mensaje</FormLabel>
                                     <FormControl>
-                                        <Textarea placeholder="Escribe tu mensaje" aria-label="Tu mensaje" maxLength={contactLimits.message} {...field} className="dark:bg-slate-800" />
+                                            <Textarea maxLength={contactLimits.message} {...field} />
                                     </FormControl>
                                     <FormMessage />
                                 </FormItem>
@@ -108,20 +118,20 @@ const Contact = () => {
                             control={form.control}
                             name="acceptPolicy"
                             render={({ field }) => (
-                                <FormItem className="flex items-start space-x-3 space-y-0">
-                                    <FormControl>
-                                        <Checkbox checked={field.value} onCheckedChange={(checked) => field.onChange(checked === true)} />
-                                    </FormControl>
-                                    <div className="space-y-1 leading-none">
-                                        <FormLabel className="text-sm">
-                                            Acepto las <a href="/privacy" className="text-blue-400">políticas de privacidad</a>
+                                    <FormItem>
+                                        <div className="flex items-start gap-3">
+                                            <FormControl>
+                                                <Checkbox className="mt-1" checked={field.value} onCheckedChange={(checked) => field.onChange(checked === true)} />
+                                            </FormControl>
+                                            <FormLabel className="inline text-sm leading-6">
+                                                Acepto la <a href="/privacy" className="text-[#4b1248] underline dark:text-amber-200">política de privacidad</a>
                                         </FormLabel>
                                     </div>
                                     <FormMessage />
                                 </FormItem>
                             )}
                         />
-                        <Button type="submit" disabled={form.formState.isSubmitting}>
+                        <Button type="submit" className="tarot-button min-h-11 px-6" disabled={!ready || form.formState.isSubmitting}>
                             {form.formState.isSubmitting ? "Enviando…" : "Enviar"}
                         </Button>
 
@@ -133,13 +143,13 @@ const Contact = () => {
 
                         {submitted && (
                             <p role="status" className="text-center border-2 border-purple p-6 mt-6">
-                                Mensaje enviado con éxito
+                                Solicitud aceptada. El correo está pendiente de entrega.
                             </p>
                         )}
                     </form>
                 </Form>
             </div>
-        </div>
+        </section>
     );
 }
 

@@ -3,9 +3,9 @@ import React from 'react';
 
 const PrivacyPage = () => {
   return (
-    <div className="p-8 max-w-4xl mx-auto" id="privacy">
+    <div className="mx-auto w-full max-w-4xl px-4 pt-8 pb-14 sm:px-6 md:pt-4 lg:px-10" id="privacy">
       <NavBar />
-      <h1 className="text-3xl font-bold text-[#4b1248] mb-6">Política de Privacidad</h1>
+      <h1 className="mb-6 text-3xl font-bold text-[#4b1248] dark:text-amber-200 sm:text-4xl md:mt-10">Política de Privacidad</h1>
 
       <p className="mb-4">
         En Tarot con Cata nos comprometemos a proteger tu privacidad. Esta política explica cómo recopilamos, usamos y protegemos tu información personal.

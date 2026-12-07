@@ -10,17 +10,15 @@ import Contact from "@/components/contact";
 export default function Home() {
 
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen p-8 pb-0 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] items-center">
-        <NavBar />
-        <Introduction />
-        <DrawCards />
-        <AboutMe />
-        <Lectures />
-        <Testimonials />
-        <Contact />
-      </main >
-    </div >
+    <div className="mx-auto flex w-full max-w-[96rem] flex-col gap-10 px-4 pb-14 pt-6 sm:gap-14 sm:px-6 md:gap-16 md:pt-4 lg:gap-20 lg:px-10 lg:pb-20 2xl:px-16">
+      <NavBar />
+      <Introduction />
+      <DrawCards />
+      <AboutMe />
+      <Lectures />
+      <Testimonials />
+      <Contact />
+    </div>
   );
 }
 

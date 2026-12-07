@@ -122,7 +122,7 @@ export async function POST(request: Request) {
   }
   const { username, email, message, website } = form.data;
   if (website) {
-    return Response.json({ success: true }, { headers: responseHeaders });
+    return Response.json({ success: true }, { status: 202, headers: responseHeaders });
   }
 
   const apiKey = process.env.BREVO_API_KEY?.trim();
@@ -169,7 +169,7 @@ export async function POST(request: Request) {
       return errorResponse(sendError, 502);
     }
 
-    return Response.json({ success: true }, { headers: responseHeaders });
+    return Response.json({ success: true }, { status: 202, headers: responseHeaders });
   } catch {
     console.error("[contact] Brevo request failed");
     return errorResponse(sendError, 502);
